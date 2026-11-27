@@ -1,0 +1,112 @@
+
+/* =================================
+   KALI ARCH BLUE - LightDM GTK
+   ================================= */
+
+.lightdm-gtk-greeter {
+    background-color: #10131A;
+    color: #E6EAF2;
+    font-family: "JetBrains Mono";
+}
+
+/* Panel superior */
+#panel_window {
+    background-color: rgba(12, 16, 25, 0.92);
+    color: #E6EAF2;
+    font: bold 11px "JetBrains Mono";
+    box-shadow: inset 0 -2px #367BF0;
+}
+
+#panel_window .menubar,
+#panel_window .menubar > .menuitem {
+    background-color: transparent;
+    color: #E6EAF2;
+    text-shadow: none;
+}
+
+/* Ventana de login */
+#login_window,
+#shutdown_dialog,
+#restart_dialog {
+    background-color: #191F2B;
+    color: #E6EAF2;
+    border: 1px solid #367BF0;
+    border-radius: 12px;
+    box-shadow: 0 0 18px rgba(54, 123, 240, 0.20);
+}
+
+/* Contenido */
+#content_frame {
+    padding: 18px;
+}
+
+/* Usuario */
+#login_window #user_combobox {
+    color: #FFFFFF;
+    font: 16px "JetBrains Mono";
+}
+
+/* Campos de texto */
+#login_window .entry {
+    color: #FFFFFF;
+    background-color: #101722;
+    background-image: none;
+    border: 1px solid #35445D;
+    border-radius: 7px;
+    padding: 9px;
+    box-shadow: none;
+    caret-color: #00D6B5;
+}
+
+#login_window .entry:focus {
+    background-color: #141E2D;
+    border: 1px solid #367BF0;
+    box-shadow: 0 0 5px rgba(54, 123, 240, 0.4);
+}
+
+/* Botones */
+#login_window .button,
+#shutdown_dialog .button,
+#restart_dialog .button {
+    color: #E6EAF2;
+    background-color: #202B3D;
+    background-image: none;
+    border: 1px solid #367BF0;
+    border-radius: 7px;
+    padding: 8px 16px;
+    box-shadow: none;
+}
+
+#login_window .button:hover {
+    color: #FFFFFF;
+    background-color: #367BF0;
+    border-color: #5294FF;
+}
+
+#login_window .button.default,
+#login_window .button:focus {
+    color: #FFFFFF;
+    background-color: #367BF0;
+    background-image: none;
+    border-color: #5294FF;
+}
+
+/* Panel inferior */
+#buttonbox_frame {
+    background-color: #191F2B;
+    border: none;
+}
+
+/* Mensajes de error */
+#greeter_infobar {
+    background-color: #202B3D;
+    color: #00D6B5;
+    border-bottom: 2px solid #367BF0;
+}
+
+/* Iconos y avatar */
+#user_image,
+#user_image_border {
+    border: 2px solid #367BF0;
+    border-radius: 50%;
+}

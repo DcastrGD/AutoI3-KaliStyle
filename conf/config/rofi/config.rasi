@@ -1,0 +1,188 @@
+
+/* ==================================================
+   ROFI - KALI LINUX DARK BLUE
+   Arch Linux + i3wm
+   Font: Hack Nerd Font
+   ================================================== */
+
+/* GENERAL */
+
+configuration {
+    modi: "drun,run,window";
+    show-icons: true;
+    icon-theme: "Papirus-Dark";
+    drun-display-format: "{name}";
+    display-drun: "APLICACIONES";
+    display-run: "EJECUTAR";
+    display-window: "VENTANAS";
+    font: "Hack Nerd Font 11";
+    matching: "fuzzy";
+    sort: true;
+    hover-select: false;
+}
+
+/* COLOR PALETTE */
+
+* {
+    bg: #252E35;
+    bg-dark: #1F2229;
+    bg-alt: #29343D;
+    blue: #367BF0;
+    cyan: #49AEE6;
+    white: #E6E6E6;
+    gray: #A5ABB3;
+    red: #D41919;
+
+    background-color: transparent;
+    text-color: @white;
+}
+
+/* MAIN WINDOW */
+
+window {
+    width: 650px;
+    border: 2px;
+    border-color: @blue;
+    border-radius: 10px;
+    background-color: @bg;
+}
+
+/* MAIN BOX */
+
+mainbox {
+    padding: 15px;
+    spacing: 12px;
+    background-color: @bg;
+}
+
+/* INPUT BAR */
+
+inputbar {
+    padding: 12px;
+    spacing: 10px;
+    border: 1px;
+    border-color: @blue;
+    border-radius: 8px;
+    background-color: @bg-dark;
+    text-color: @white;
+}
+
+prompt {
+    background-color: transparent;
+    text-color: @blue;
+}
+
+entry {
+    background-color: transparent;
+    text-color: @white;
+    placeholder: "Buscar aplicaciones...";
+    placeholder-color: @gray;
+    cursor: text;
+}
+
+/* RESULTS LIST */
+
+listview {
+    columns: 1;
+    lines: 8;
+    spacing: 5px;
+    fixed-height: true;
+    scrollbar: false;
+    background-color: @bg;
+}
+
+/* ELEMENTS */
+
+element {
+    padding: 10px;
+    border-radius: 7px;
+    background-color: @bg-dark;
+    text-color: @white;
+}
+
+element normal.normal {
+    background-color: @bg-dark;
+    text-color: @white;
+}
+
+element alternate.normal {
+    background-color: @bg-alt;
+    text-color: @white;
+}
+
+/* SELECTED ELEMENT */
+
+element selected.normal {
+    background-color: @blue;
+    text-color: #FFFFFF;
+}
+
+element selected.active {
+    background-color: @blue;
+    text-color: #FFFFFF;
+}
+
+element selected.urgent {
+    background-color: @red;
+    text-color: #FFFFFF;
+}
+
+/* ICONS */
+
+element-icon {
+    background-color: transparent;
+    size: 28px;
+    margin: 0px 10px 0px 0px;
+}
+
+element-text {
+    background-color: transparent;
+    text-color: @white;
+    vertical-align: 0.5;
+}
+
+/* MESSAGE */
+
+message {
+    padding: 10px;
+    background-color: @bg-dark;
+}
+
+textbox {
+    background-color: transparent;
+    text-color: @gray;
+}
+
+/* SCROLLBAR */
+
+scrollbar {
+    background-color: @bg-dark;
+    handle-color: @blue;
+}
+
+/* MODE SWITCHER */
+
+mode-switcher {
+    background-color: @bg-dark;
+    padding: 5px;
+}
+
+button {
+    background-color: @bg-dark;
+    text-color: @gray;
+    padding: 8px;
+    border-radius: 6px;
+}
+
+button selected {
+    background-color: @blue;
+    text-color: #FFFFFF;
+}
+
+/* ERROR MESSAGE */
+
+error-message {
+    background-color: @bg;
+    text-color: @red;
+}
+

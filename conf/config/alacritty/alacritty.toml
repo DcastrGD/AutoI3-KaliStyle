@@ -1,0 +1,165 @@
+
+# =====================================================
+#             ALACRITTY - KALI LINUX THEME
+#                  HACK NERD FONT
+# =====================================================
+
+# -------------------------
+# General
+# -------------------------
+[general]
+live_config_reload = true
+
+# -------------------------
+# Window
+# -------------------------
+
+[window]
+opacity = 1.0
+decorations = "full"
+dynamic_title = true
+padding.x = 10
+padding.y = 10
+dynamic_padding = true
+
+[window.dimensions]
+columns = 110
+lines = 32
+
+# -------------------------
+# Font - Hack Nerd Font
+# -------------------------
+
+[font]
+size = 10.0
+
+[font.normal]
+family = "Hack Nerd Font"
+style = "Regular"
+
+[font.bold]
+family = "Hack Nerd Font"
+style = "Bold"
+
+[font.italic]
+family = "Hack Nerd Font"
+style = "Italic"
+
+[font.bold_italic]
+family = "Hack Nerd Font"
+style = "Bold Italic"
+
+[font.offset]
+x = 0
+y = 1
+
+[font.glyph_offset]
+x = 0
+y = 0
+
+# -------------------------
+# Cursor
+# -------------------------
+
+[cursor]
+style = { shape = "Beam", blinking = "On" }
+blink_interval = 550
+unfocused_hollow = true
+
+# -------------------------
+# Scrolling
+# -------------------------
+
+[scrolling]
+history = 10000
+multiplier = 3
+
+# -------------------------
+# Selection
+# -------------------------
+
+[selection]
+save_to_clipboard = true
+
+# -------------------------
+# Mouse
+# -------------------------
+
+[mouse]
+hide_when_typing = true
+
+# =====================================================
+# KALI LINUX COLORS
+# =====================================================
+
+[colors.primary]
+background = "#252E35"
+foreground = "#E6E6E6"
+dim_foreground = "#A5ABB3"
+bright_foreground = "#FFFFFF"
+
+[colors.cursor]
+text = "#252E35"
+cursor = "#367BF0"
+
+[colors.vi_mode_cursor]
+text = "#252E35"
+cursor = "#49AEE6"
+
+[colors.selection]
+text = "#FFFFFF"
+background = "#367BF0"
+
+[colors.normal]
+black   = "#1F2229"
+red     = "#D41919"
+green   = "#5EBDAB"
+yellow  = "#FEA44C"
+blue    = "#367BF0"
+magenta = "#9755B3"
+cyan    = "#49AEE6"
+white   = "#E6E6E6"
+
+[colors.bright]
+black   = "#198388"
+red     = "#EC0101"
+green   = "#47D4B9"
+yellow  = "#FF8A18"
+blue    = "#277FFF"
+magenta = "#962AC3"
+cyan    = "#05A1F7"
+white   = "#FFFFFF"
+
+[colors.dim]
+black   = "#15191E"
+red     = "#A31313"
+green   = "#3D8C7E"
+yellow  = "#B77A38"
+blue    = "#2856A0"
+magenta = "#704080"
+cyan    = "#347C9E"
+white   = "#A0A0A0"
+
+# -------------------------
+# Bell
+# -------------------------
+
+[bell]
+animation = "EaseOutExpo"
+duration = 0
+color = "#367BF0"
+
+# -------------------------
+# Terminal
+# -------------------------
+
+[terminal]
+osc52 = "CopyPaste"
+
+# -------------------------
+# Debug
+# -------------------------
+
+[debug]
+log_level = "Warn"
+

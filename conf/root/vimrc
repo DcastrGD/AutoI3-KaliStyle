@@ -1,0 +1,22 @@
+" Números de línea
+set number
+
+" Colores y resaltado de sintaxis
+syntax on
+set background=dark
+set termguicolors
+
+" Indentación y tabulaciones limpias
+set autoindent
+set smartindent
+set tabstop=4
+set shiftwidth=4
+set expandtab
+
+" Búsqueda y comodidad visual
+set ignorecase
+set smartcase
+set incsearch
+set hlsearch
+set cursorline
+set mouse=a

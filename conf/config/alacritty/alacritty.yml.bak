@@ -1,0 +1,139 @@
+
+# =====================================================
+#           ALACRITTY - KALI LINUX THEME
+#                  HACK NERD FONT
+# =====================================================
+
+# General
+live_config_reload: true
+
+# Window
+window:
+  opacity: 1.0
+  decorations: full
+  dynamic_title: true
+  padding:
+    x: 10
+    y: 10
+  dynamic_padding: true
+  dimensions:
+    columns: 110
+    lines: 32
+
+# Font - Hack Nerd Font
+font:
+  normal:
+    family: "Hack Nerd Font"
+    style: Regular
+
+  bold:
+    family: "Hack Nerd Font"
+    style: Bold
+
+  italic:
+    family: "Hack Nerd Font"
+    style: Italic
+
+  bold_italic:
+    family: "Hack Nerd Font"
+    style: Bold Italic
+
+  size: 12.0
+
+  offset:
+    x: 0
+    y: 1
+
+  glyph_offset:
+    x: 0
+    y: 0
+
+# Cursor
+cursor:
+  style:
+    shape: Block
+    blinking: On
+  blink_interval: 550
+  unfocused_hollow: true
+
+# Scrolling
+scrolling:
+  history: 10000
+  multiplier: 3
+
+# Selection
+selection:
+  save_to_clipboard: true
+
+# Mouse
+mouse:
+  hide_when_typing: true
+
+# =====================================================
+# KALI LINUX COLORS
+# =====================================================
+
+colors:
+
+  primary:
+    background: "#252E35"
+    foreground: "#E6E6E6"
+    dim_foreground: "#A5ABB3"
+    bright_foreground: "#FFFFFF"
+
+  cursor:
+    text: "#252E35"
+    cursor: "#367BF0"
+
+  vi_mode_cursor:
+    text: "#252E35"
+    cursor: "#49AEE6"
+
+  selection:
+    text: "#FFFFFF"
+    background: "#367BF0"
+
+  normal:
+    black: "#1F2229"
+    red: "#D41919"
+    green: "#5EBDAB"
+    yellow: "#FEA44C"
+    blue: "#367BF0"
+    magenta: "#9755B3"
+    cyan: "#49AEE6"
+    white: "#E6E6E6"
+
+  bright:
+    black: "#198388"
+    red: "#EC0101"
+    green: "#47D4B9"
+    yellow: "#FF8A18"
+    blue: "#277FFF"
+    magenta: "#962AC3"
+    cyan: "#05A1F7"
+    white: "#FFFFFF"
+
+  dim:
+    black: "#15191E"
+    red: "#A31313"
+    green: "#3D8C7E"
+    yellow: "#B77A38"
+    blue: "#2856A0"
+    magenta: "#704080"
+    cyan: "#347C9E"
+    white: "#A0A0A0"
+
+# Bell
+bell:
+  animation: EaseOutExpo
+  duration: 0
+  color: "#367BF0"
+
+# Terminal
+terminal:
+  osc52: CopyPaste
+
+# Debug
+debug:
+  log_level: Warn
+

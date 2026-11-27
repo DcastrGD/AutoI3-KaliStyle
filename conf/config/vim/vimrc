@@ -1,0 +1,23 @@
+" Números de línea
+set number
+
+" Usar exactamente los colores y el fondo de tu terminal
+syntax on
+set t_Co=256
+highlight Normal ctermbg=none
+highlight NonText ctermbg=none
+highlight LineNr ctermbg=none
+
+" Indentación limpia
+set autoindent
+set smartindent
+set tabstop=4
+set shiftwidth=4
+set expandtab
+
+" Comodidad y búsqueda
+set ignorecase
+set smartcase
+set incsearch
+set hlsearch
+set mouse=a

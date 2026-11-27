@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+
+exec i3lock \
+    --color=2B303Bff \
+    --clock \
+    --indicator \
+    --radius=150 \
+    --ring-width=9 \
+    --inside-color=3A414Dff \
+    --ring-color=367BF5ff \
+    --keyhl-color=00C8E8ff \
+    --bshl-color=F05252ff \
+    --separator-color=263B59ff \
+    --line-color=263B59ff \
+    --verif-color=00C8E8ff \
+    --wrong-color=F05252ff \
+    --time-color=E8EEF8ff \
+    --date-color=00C8E8ff \
+    --greeter-color=367BF5ff \
+    --time-str="%H:%M" \
+    --date-str="%A, %d %B" \
+    --time-font="JetBrains Mono" \
+    --date-font="JetBrains Mono" \
+    --greeter-font="JetBrains Mono" \
+    --time-size=42 \
+    --date-size=13 \
+    --greeter-size=12 \
+    --greeter-text="ARCH LINUX" \
+    --ind-pos="x+w/2:y+h/2" \
+    --time-pos="x+w/2:y+h/2-55" \
+    --date-pos="x+w/2:y+h/2-15" \
+    --greeter-pos="x+w/2:y+h/2+65" \
+    --verif-text="Verificando..." \
+    --wrong-text="Contraseña incorrecta"

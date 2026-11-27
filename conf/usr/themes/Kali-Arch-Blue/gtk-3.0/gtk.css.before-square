@@ -1,0 +1,125 @@
+
+/* ==========================================
+   KALI ARCH BLUE - MINIMAL EDITION
+   LightDM GTK Greeter
+   ========================================== */
+
+.lightdm-gtk-greeter {
+    background-color: #080D18;
+    color: #E8EEF8;
+    font-family: "JetBrains Mono";
+}
+
+/* TOP PANEL */
+#panel_window {
+    background-color: #080D18;
+    color: #A9B9D0;
+    font: 11px "JetBrains Mono";
+    border-bottom: 1px solid #263B59;
+    box-shadow: none;
+}
+
+#panel_window .menubar {
+    background: transparent;
+    padding: 3px 10px;
+
+}
+#panel_window .menubar > .menuitem {
+    background-color: transparent;
+    color: #A9B9D0;
+    border-radius: 3px 10px;
+    text-shadow: none;
+}
+
+#panel_window .menubar > .menuitem:hover {
+    background-color: #111B2B;
+    color: #00C8E8;
+}
+
+/* LOGIN WINDOW */
+#login_window,
+#shutdown,
+#restart_dialog {
+    background-color: #101B2B;
+    color: #E8EEF8;
+    border: 1px solid #263B59;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+/* CONTENT */
+#content_frame {
+    padding: 20px;
+}
+
+/* USER */
+#login_window #user_combobox {
+    color: #FFFFFF;
+    font: 15px "JetBrains Mono";
+}
+
+/* INPUT FIELDS */
+#login_window .entry {
+    color: #FFFFFF;
+    background-color: #080D18;
+    background-image: none;
+    border: 1px solid #263B59;
+    border-radius: 0;
+    padding: 10px;
+    box-shadow: none;
+    caret-color: #00C8E8;
+}
+
+#login_window .entry:focus {
+    background-color: #111D30;
+    border: 1px solid #367BF5;
+    box-shadow: none;
+}
+
+/* BUTTONS */
+#login_window .button,
+#shutdown_dialog .button,
+#restart_dialog .button {
+    color: #DCE7F7;
+    background-color: #17263B;
+    background-image: none;
+    border: 1px solid #263B59;
+    border-radius: 0;
+    padding: 10px 18px;
+    box-shadow: none;
+}
+
+#login_window .button:hover {
+    color: #FFFFFF;
+    background-color: #243F68;
+    border-color: #367BF5;
+}
+
+#login_window .button.default,
+#login_window .button:focus {
+    color: #FFFFFF;
+    background-color: #285FC2;
+    background-image: none;
+    border-color: #367BF5;
+}
+
+/* BOTTOM PANEL */
+#buttonbox_frame {
+    background-color: #111B2B;
+    border: none;
+}
+
+/* ERROR MESSAGES */
+#greeter_infobar {
+    background-color: #111D30;
+    color: #00C8E8;
+    border-bottom: 1px solid #367BF5;
+}
+
+/* USER AVATAR */
+#user_image,
+#user_image_border {
+    border: 1px solid #367BF5;
+    border-radius: 50%;
+}
+
