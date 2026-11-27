@@ -667,15 +667,21 @@ install_wallpaper() {
 # 18. ZSHRC
 # ============================================================
 
-install_zshrc() {
+install_zsh_configs() {
 
-    local source="$SCRIPT_DIR/conf/.zshrc"
-    local destination="$target_home/.zshrc"
+    local source="$SCRIPT_DIR/conf/zsh"
 
-    echo -e "\n${MAGENTA}${BLACK}[*]${RESET} Instalando .zshrc:\n"
+    echo -e "\n${MAGENTA}${BLACK}[*]${RESET} Instalando configuración Zsh:\n"
 
-    sync_path "$source" "$destination" \
-        "$target_user" "$TARGET_GROUP"
+    sync_path "$source/.zshrc" \
+        "$target_home/.zshrc" \
+        "$target_user" "$TARGET_GROUP" || return 1
+
+    sync_path "$source/.p10k.zsh" \
+        "$target_home/.p10k.zsh" \
+        "$target_user" "$TARGET_GROUP" || return 1
+
+    echo -e "${OK} Configuración Zsh instalada."
 }
 
 # ============================================================
