@@ -25,6 +25,11 @@
   <a href="#-créditos">Créditos</a>
 </p>
 
+<p align="center">
+  <a href="README.md">🇪🇸 Español</a> •
+  <a href="README-EN.md">🇬🇧 English</a>
+</p>
+
 ---
 
 ## 📸 Capturas
