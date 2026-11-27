@@ -706,7 +706,7 @@ main() {
 
     install_lightdm || return 1
 
-    install_zshrc || return 1
+    install_zsh_configs || return 1
 
     check_powerlevel10k || return 1
 
@@ -717,9 +717,9 @@ main() {
     install_wallpaper || return 1
 
     echo ""
-    echo -e "${GREEN}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${RESET}"
+    echo -e "${GREEN}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${RESET}"
     echo -e "${OK} AutoI3-KaliStyle instalado correctamente."
-    echo -e "${GREEN}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${RESET}"
+    echo -e "${GREEN}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${RESET}"
     echo ""
 
     echo -e "${INFO} Usuario configurado: $target_user"
