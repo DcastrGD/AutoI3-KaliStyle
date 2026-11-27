@@ -263,16 +263,16 @@ function check_apps {
     elif grep -i "powerlevel10k" "$target_home/.zshrc" 2>/dev/null; then
         echo "Powerlevel10k configurado, pero comprueba su instalación"
     else
-        echo -e "$INFO ${BLACK}Powerlevel10k${RESET} no detectado"
+        echo -e "$INFO ${BLACK}Oh-my-zsh${RESET} no detectado"
         echo -e "$CAT Iniciando instalación de Oh-my-zsh"
         sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)"
     fi
 
-    if [[ -d "$target_home/.oh-my-zsh/" ]]; then
+    if [[ -d "$target_home/powerlevel10k" ]]; then
         echo -e "${OK} ${BLACK}oh-my-zsh${RESET} Ya está instalado\n"
         echo "${NOTE} Oh-my-zsh configurado, pero comprueba su instalación"
     else
-        echo -e "\n$INFO ${BLACK}Oh-my-zsh${RESET} no detectado"
+        echo -e "\n$INFO ${BLACK}PowerLevel10k${RESET} no detectado"
         echo -e "$CAT Iniciando instalación de Powerlevel10k"
         git clone --depth=1 https://github.com/romkatv/powerlevel10k.git ~/powerlevel10k
         echo 'source ~/powerlevel10k/powerlevel10k.zsh-theme' >>~/.zshrc
