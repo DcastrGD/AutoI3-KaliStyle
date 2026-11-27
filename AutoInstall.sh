@@ -149,136 +149,174 @@ function check_folders() {
 
 }
 
-function check_apps {
 
-    # Revisar paquetes si están instalados, en caso de que NO se instala automáticamente
+# Instalar paquetes necesarios
+function install_packages() {
 
-    if pacman -Qq | grep -qw '^pulseaudio$'; then
-        echo "$ERROR PulseAudio está detectado y instalado."
-        exit 1
-    fi
+    local packages=(
+        base-devel
+        alacritty
+        gtk3
+        rofi
+        lightdm
+        ttf-hack-nerd
+        zsh
+        git
+        curl
+    )
 
-    echo -e "\n${BLACK}${MAGENTA}[*]${RESET} Instalando las dependecias necesarias:\n"
+    local missing_packages=()
+    local package
 
-    if pacman -Q base-devel &> /dev/null; then
-        echo "${OK} ${BLACK}base-devel${RESET} Ya está instalado."
-    else
-        echo "$NOTE Instalando base-devel.........."
+    echo -e "\n${BLACK}${MAGENTA}[*]${RESET} Comprobando dependencias:\n"
 
-        if pacman -S --noconfirm base-devel &> /dev/null; then
-            echo "${OK} ${BLACK}base-devel${RESET} ha sido instalado correctamente." 
+    for package in "${packages[@]}"; do
+
+        if pacman -Qq "$package" &>/dev/null; then
+            echo "${OK} ${BLACK}${package}${RESET} Ya está instalado."
         else
-            echo "$ERROR base-devel No se ha podía encontrar la instalación."  
-            echo "$ACTION Por favor instala base-devel manual mente antes de volver a ejecutar el script... Saliendo" 
-            exit 1
+            echo "${NOTE} ${BLACK}${package}${RESET} No detectado."
+            missing_packages+=("$package")
         fi
+
+    done
+
+    if ((${#missing_packages[@]} == 0)); then
+        echo -e "\n${OK} Todas las dependencias están instaladas."
+        return 0
     fi
 
-    if pacman -Q alacritty &> /dev/null; then
-        echo "${OK} ${BLACK}alacritty${RESET} Ya está instalado."
-    else
-        echo "$NOTE Instalando alacritty.........."
+    echo -e "\n${NOTE} Instalando dependencias pendientes..."
 
-        if sudo pacman -S --noconfirm alacritty &> /dev/null; then
-            echo "${OK} ${BLACK}alacritty${RESET} ha sido instalado correctamente." 
-        else
-            echo "$ERROR alacritty No se ha podía encontrar la instalación."  
-            echo "$ACTION Por favor instala alacritty manual mente antes de volver a ejecutar el script... Saliendo" 
-            exit 1
+    if sudo pacman -S --needed --noconfirm "${missing_packages[@]}"; then
+        echo -e "\n${OK} Dependencias instaladas correctamente."
+    else
+        echo "${ERROR} Error durante la instalación de dependencias."
+        return 1
+    fi
+}
+
+
+# Comprobar e instalar Oh My Zsh
+function check_ohmyzsh() {
+
+    local ohmyzsh_dir="$target_home/.oh-my-zsh"
+
+    if [[ -f "$ohmyzsh_dir/oh-my-zsh.sh" ]]; then
+        echo "${OK} Oh My Zsh ya está instalado."
+        return 0
+    fi
+
+    echo -e "\n${INFO} Oh My Zsh no detectado."
+    echo "${CAT} Iniciando instalación de Oh My Zsh..."
+
+    if ! curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh |
+        sudo -u "$target_user" env \
+            HOME="$target_home" \
+            RUNZSH=no \
+            CHSH=no \
+            KEEP_ZSHRC=yes \
+            sh; then
+
+        echo "${ERROR} No se pudo instalar Oh My Zsh."
+        return 1
+    fi
+
+    if [[ -f "$ohmyzsh_dir/oh-my-zsh.sh" ]]; then
+        echo "${OK} Oh My Zsh instalado correctamente."
+    else
+        echo "${ERROR} No se ha encontrado la instalación de Oh My Zsh."
+        return 1
+    fi
+}
+
+
+# Comprobar e instalar Powerlevel10k
+function check_powerlevel10k() {
+
+    local theme_dir="$target_home/.oh-my-zsh/custom/themes/powerlevel10k"
+    local zshrc="$target_home/.zshrc"
+
+    if [[ ! -d "$target_home/.oh-my-zsh" ]]; then
+        echo "${ERROR} Oh My Zsh no está instalado."
+        return 1
+    fi
+
+    if [[ -d "$theme_dir" ]]; then
+        echo "${OK} Powerlevel10k ya está instalado."
+    else
+        echo -e "\n${INFO} Powerlevel10k no detectado."
+        echo "${CAT} Instalando Powerlevel10k..."
+
+        if ! sudo -u "$target_user" git clone --depth=1 \
+            https://github.com/romkatv/powerlevel10k.git \
+            "$theme_dir"; then
+
+            echo "${ERROR} No se pudo instalar Powerlevel10k."
+            return 1
         fi
+
+        echo "${OK} Powerlevel10k instalado correctamente."
     fi
 
-    if pacman -Q gtk3 &> /dev/null; then
-        echo "${OK} ${BLACK}gtk3${RESET} Ya está instalado."
+    # Configurar Powerlevel10k como tema de Zsh
+    if [[ ! -f "$zshrc" ]]; then
+        echo "${ERROR} No se encuentra el archivo .zshrc."
+        return 1
+    fi
+
+    # Crear backup antes de modificar la configuración
+    if ! sudo -u "$target_user" cp -n "$zshrc" "$zshrc.bak"; then
+        echo "${ERROR} No se pudo crear el backup de .zshrc."
+        return 1
+    fi
+
+    if grep -qE '^[[:space:]]*ZSH_THEME=' "$zshrc"; then
+        sudo -u "$target_user" sed -i \
+            's|^[[:space:]]*ZSH_THEME=.*|ZSH_THEME="powerlevel10k/powerlevel10k"|' \
+            "$zshrc"
     else
-        echo "$NOTE Instalando gtk3.........."
-
-        if sudo pacman -S --noconfirm gtk3 &> /dev/null; then
-            echo "${OK} ${BLACK}gtk3${RESET} ha sido instalado correctamente." 
-        else
-            echo "$ERROR gtk3 No se ha podía encontrar la instalación."  
-            echo "$ACTION Por favor instala gtk3 manual mente antes de volver a ejecutar el script... Saliendo" 
-            exit 1
-        fi
+        echo 'ZSH_THEME="powerlevel10k/powerlevel10k"' |
+            sudo -u "$target_user" tee -a "$zshrc" >/dev/null
     fi
 
-    if pacman -Q rofi &> /dev/null; then
-        echo "${OK} ${BLACK}rofi${RESET} Ya está instalado."
-    else
-        echo "$NOTE Instalando rofi.........."
+    echo "${OK} Powerlevel10k configurado correctamente."
+}
 
-        if sudo pacman -S --noconfirm rofi &> /dev/null; then
-            echo "${OK} ${BLACK}rofi${RESET} ha sido instalado correctamente." 
-        else
-            echo "$ERROR rofi No se ha podía encontrar la instalación."  
-            echo "$ACTION Por favor instala rofi manual mente antes de volver a ejecutar el script... Saliendo" 
-            exit 1
-        fi
+
+# Comprobación general de dependencias
+function functioncheck_apps() {
+
+    # Comprobar variables necesarias
+    if [[ -z "$target_home" || -z "$target_user" ]]; then
+        echo "${ERROR} No se ha definido target_home o target_user."
+        return 1
     fi
 
-    if pacman -Q lightdm &> /dev/null; then
-        echo "${OK} ${BLACK}lightdm${RESET} Ya está instalado."
-    else
-        echo "$NOTE Instalando lightdm.........."
-
-        if sudo pacman -S --noconfirm lightdm &> /dev/null; then
-            echo "${OK} ${BLACK}lightdm${RESET} ha sido instalado correctamente." 
-        else
-            echo "$ERROR lightdm No se ha podía encontrar la instalación."  
-            echo "$ACTION Por favor instala lightdm manual mente antes de volver a ejecutar el script... Saliendo" 
-            exit 1
-        fi
+    if ! id "$target_user" &>/dev/null; then
+        echo "${ERROR} El usuario $target_user no existe."
+        return 1
     fi
 
-    if pacman -Q ttf-hack-nerd &> /dev/null; then
-        echo "${OK} ${BLACK}ttf-hack-nerd${RESET} Ya está instalado."
-    else
-        echo "$NOTE Instalando ttf-hack-nerd.........."
-
-        if sudo pacman -S --noconfirm ttf-hack-nerd &> /dev/null; then
-            echo "${OK} ${BLACK}ttf-hack-nerd${RESET} ha sido instalado correctamente." 
-        else
-            echo "$ERROR ttf-hack-nerd No se ha podía encontrar la instalación."  
-            echo "$ACTION Por favor instala ttf-hack-nerd manual mente antes de volver a ejecutar el script... Saliendo" 
-            exit 1
-        fi
+    # Aviso sobre PulseAudio
+    if pacman -Qq pulseaudio &>/dev/null; then
+        echo "${NOTE} PulseAudio está instalado."
+        echo "${INFO} Comprueba su compatibilidad con la configuración de audio."
     fi
 
-    if pacman -Q zsh &> /dev/null; then
-        echo "${OK} ${BLACK}zsh${RESET} Ya está instalado."
-    else
-        echo "$NOTE Instalando ttf-hack-nerd.........."
+    # Instalar dependencias
+    install_packages || return 1
 
-        if sudo pacman -S --noconfirm zsh; then
-            echo "${OK} ${BLACK}zsh${RESET} ha sido instalado correctamente." 
-        else
-            echo "$ERROR zsh No se ha podía encontrar la instalación."  
-            echo -e "$CAT Por favor instala zsh mente antes de volver a ejecutar el script... Saliendo" 
-            exit 1
-        fi
-    fi
+    # Instalar Oh My Zsh
+    check_ohmyzsh || return 1
 
-    if [[ -d "$target_home/.oh-my-zsh/custom/themes/powerlevel10k/" ]]; then
-        echo "${OK} ${BLACK}Powerlevel10k${RESET} Ya está instalado"
-    elif grep -i "powerlevel10k" "$target_home/.zshrc" 2>/dev/null; then
-        echo "Powerlevel10k configurado, pero comprueba su instalación"
-    else
-        echo -e "$INFO ${BLACK}Oh-my-zsh${RESET} no detectado"
-        echo -e "$CAT Iniciando instalación de Oh-my-zsh"
-        sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)"
-    fi
+    # Instalar Powerlevel10k
+    check_powerlevel10k || return 1
 
-    if [[ -d "$target_home/powerlevel10k" ]]; then
-        echo -e "${OK} ${BLACK}oh-my-zsh${RESET} Ya está instalado\n"
-        echo "${NOTE} Oh-my-zsh configurado, pero comprueba su instalación"
-    else
-        echo -e "\n$INFO ${BLACK}PowerLevel10k${RESET} no detectado"
-        echo -e "$CAT Iniciando instalación de Powerlevel10k"
-        git clone --depth=1 https://github.com/romkatv/powerlevel10k.git ~/powerlevel10k
-        echo 'source ~/powerlevel10k/powerlevel10k.zsh-theme' >>~/.zshrc
-    fi
+    echo -e "\n${OK} Todas las comprobaciones han finalizado correctamente."
 
 }
+
 
 function install_configs() {
 
@@ -658,6 +696,10 @@ function install_zshrc() {
 show_banner
 package
 check_folders
+install_packages
+check_ohmyzsh
+check_powerlevel10k
+functioncheck_apps
 check_apps
 install_configs
 install_fonts
