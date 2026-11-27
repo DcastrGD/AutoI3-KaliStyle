@@ -536,7 +536,7 @@ install_fonts() {
 
 install_lightdm() {
 
-    local source="$SCRIPT_DIR/conf/etc/lightdm"
+    local source="$SCRIPT_DIR/conf/config/lightdm"
     local destination="/etc/lightdm"
 
     echo -e "\n${MAGENTA}${BLACK}[*]${RESET} Instalando LightDM:\n"
