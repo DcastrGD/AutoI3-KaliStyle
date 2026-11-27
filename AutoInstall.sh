@@ -700,7 +700,6 @@ install_packages
 check_ohmyzsh
 check_powerlevel10k
 functioncheck_apps
-check_apps
 install_configs
 install_fonts
 install_lightdm
