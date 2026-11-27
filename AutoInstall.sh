@@ -1,55 +1,100 @@
-#!/bin/bash
 
-# Directorio absoluto donde se encuentra el script
+#!/usr/bin/env bash
+
+# ============================================================
+# AutoI3-KaliStyle
+# Arch Linux - i3 Modern Edition
+# Version: 1.0.0
+# ============================================================
+
+set -o pipefail
+
+# ============================================================
+# 1. VARIABLES GENERALES
+# ============================================================
+
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 
-clear
+target_user="${SUDO_USER:-root}"
+target_home="$(getent passwd "$target_user" | cut -d: -f6)"
 
-# Mensages de errores
+# ============================================================
+# 2. COLORES Y MENSAJES
+# ============================================================
 
-OK="$(tput setaf 2)[OK]$(tput sgr0)"
-ERROR="$(tput setaf 1)[ERROR]$(tput sgr0)"
-NOTE="$(tput setaf 3)[NOTE]$(tput sgr0)"
-INFO="$(tput setaf 4)[INFO]$(tput sgr0)"
-WARN="$(tput setaf 1)[WARN]$(tput sgr0)"
-CAT="$(tput setaf 6)[ACTION]$(tput sgr0)"
-MAGENTA="$(tput setaf 5)"
-ORANGE="$(tput setaf 214)"
-WARNING="$(tput setaf 1)"
-YELLOW="$(tput setaf 3)"
-GREEN="$(tput setaf 2)"
-BLUE="$(tput setaf 4)"
-SKY_BLUE="$(tput setaf 6)"
-RESET="$(tput sgr0)"
-BLACK="$(tput bold)"
+if [[ -t 1 ]]; then
+    OK="$(tput setaf 2)[OK]$(tput sgr0)"
+    ERROR="$(tput setaf 1)[ERROR]$(tput sgr0)"
+    NOTE="$(tput setaf 3)[NOTE]$(tput sgr0)"
+    INFO="$(tput setaf 4)[INFO]$(tput sgr0)"
+    WARN="$(tput setaf 1)[WARN]$(tput sgr0)"
+    CAT="$(tput setaf 6)[ACTION]$(tput sgr0)"
 
-# Verificar si eres root
+    MAGENTA="$(tput setaf 5)"
+    ORANGE="$(tput setaf 214)"
+    WARNING="$(tput setaf 1)"
+    YELLOW="$(tput setaf 3)"
+    GREEN="$(tput setaf 2)"
+    BLUE="$(tput setaf 4)"
+    SKY_BLUE="$(tput setaf 6)"
+    RESET="$(tput sgr0)"
+    BLACK="$(tput bold)"
+else
+    OK="[OK]"
+    ERROR="[ERROR]"
+    NOTE="[NOTE]"
+    INFO="[INFO]"
+    WARN="[WARN]"
+    CAT="[ACTION]"
+
+    MAGENTA=""
+    ORANGE=""
+    WARNING=""
+    YELLOW=""
+    GREEN=""
+    BLUE=""
+    SKY_BLUE=""
+    RESET=""
+    BLACK=""
+fi
+
+# ============================================================
+# 3. COMPROBACIONES INICIALES
+# ============================================================
 
 if [[ $EUID -ne 0 ]]; then
-    echo -e "\n$ERROR El script ${WARNING}SOLO${RESET} se puede ejecutar en modo root!! "
-    echo -e "$NOTE Usa: sudo <file.sh>\n"
+    echo -e "\n$ERROR El script ${WARNING}SOLO${RESET} se puede ejecutar como root."
+    echo -e "$NOTE Usa: sudo $0\n"
     exit 1
 fi
 
-# Traps
+if [[ -z "$target_home" || ! -d "$target_home" ]]; then
+    echo -e "$ERROR No se pudo detectar el HOME de $target_user."
+    exit 1
+fi
 
+if ! id "$target_user" &>/dev/null; then
+    echo -e "$ERROR El usuario $target_user no existe."
+    exit 1
+fi
 
-# Creación de las funciones 
+TARGET_GROUP="$(id -gn "$target_user")"
 
-function show_banner {
+# ============================================================
+# 4. BANNER
+# ============================================================
 
-    # Detectar que sistema y versión es
-    clear
+show_banner() {
 
-    # Colors
+    clear 2>/dev/null || true
+
     local BLUE='\033[1;34m'
     local CYAN='\033[1;36m'
-    local WHITE='\033[1;37m'
-    local GRAY='\033[0;37m'
     local GREEN='\033[1;32m'
     local RESET='\033[0m'
 
     echo -e "${CYAN}"
+
     cat << "EOF"
        /\          ARCH LINUX
       /  \         i3 MODERN EDITION
@@ -58,7 +103,6 @@ function show_banner {
    /   ,,   \
   /   |  |   \
  /_-''    ''-_\
-
 EOF
 
     echo -e "${RESET}${BLUE}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${RESET}"
@@ -67,59 +111,54 @@ EOF
     echo -e "  ${CYAN}[ SYSTEM ]${RESET}  Arch Linux"
     echo -e "  ${CYAN}[ DESKTOP ]${RESET} i3 Window Manager"
     echo -e "  ${CYAN}[ VERSION ]${RESET} 1.0.0"
+    echo -e "  ${CYAN}[ USER ]${RESET}    $target_user"
     echo -e "  ${CYAN}[ STATUS ]${RESET}  ${GREEN}READY TO DEPLOY${RESET}"
 
     echo ""
-
     echo -e "${BLUE}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${RESET}"
     echo ""
-    
 }
 
-function package {
+# ============================================================
+# 5. ACTUALIZACIÓN DEL SISTEMA
+# ============================================================
 
-    # Actualizar e instalar dependencias
-    read -p "${BLUE}${BLACK}[+]${RESET} Deseas actualizar los paquetes (Y/n)? " update
-    
-    case $update in
+package() {
+
+    local update
+
+    echo -e "${BLUE}${BLACK}[+]${RESET} ¿Deseas actualizar los paquetes (y/N)? "
+    read -r update
+
+    case "$update" in
+
         y|Y)
-            echo "Iniciando actualización..."
-            pacman -Syu --noconfirm >/dev/null 2>&1
+            echo -e "${NOTE} Actualizando el sistema..."
+
+            if pacman -Syu --noconfirm; then
+                echo -e "${OK} Sistema actualizado."
+            else
+                echo -e "${ERROR} No se pudo actualizar el sistema."
+                return 1
+            fi
             ;;
-        n|N)
-            echo "Omitiendo actualización..."
+
+        n|N|"")
+            echo -e "${NOTE} Se omite la actualización."
             ;;
+
         *)
-            echo "Respuesta no válida."
+            echo -e "${WARN} Respuesta no válida. Se omite la actualización."
             ;;
-        esac
-
-    clear
-
+    esac
 }
 
-# Variables 
-# Obtener el usuario que ejecutó el script
-target_user="${SUDO_USER:-root}"
-target_home=$(getent passwd "$target_user" | cut -d: -f6)
+# ============================================================
+# 6. COMPROBAR DIRECTORIOS PERSONALES
+# ============================================================
 
-function check_folders() {
+check_folders() {
 
-    # Obtener el usuario que ejecutó el script
-    local target_user="${SUDO_USER:-root}"
-    local target_home
-
-    echo -e "${MAGENTA}${BLACK}[*]${RESET} Revisando los directorios:\n"
-
-    target_home=$(getent passwd "$target_user" | cut -d: -f6)
-
-    # Comprobar que hemos encontrado su HOME
-    if [[ -z "$target_home" ]]; then
-        echo -e "${ERROR} No se pudo detectar el directorio personal."
-        return 1
-    fi
-
-    # Directorios que queremos comprobar
     local dirs=(
         "$target_home/Desktop"
         "$target_home/Documents"
@@ -127,31 +166,34 @@ function check_folders() {
         "$target_home/Images"
     )
 
-    # Comprobar y crear directorios
+    echo -e "\n${MAGENTA}${BLACK}[*]${RESET} Revisando directorios:\n"
+
     for dir in "${dirs[@]}"; do
 
         if [[ -d "$dir" ]]; then
-            echo -e "${OK} El directorio existe: $dir"
+            echo -e "${OK} Directorio existente: $dir"
+            continue
+        fi
 
+        echo -e "${NOTE} Creando directorio: $dir"
+
+        if mkdir -p -- "$dir" &&
+           chown "$target_user:$TARGET_GROUP" "$dir"; then
+
+            echo -e "${OK} Directorio creado: $dir"
         else
-            echo -e "${ERROR} No existe el directorio: $dir"
-            echo -e "${CAT} Creando el directorio: $dir"
-
-            if mkdir -p "$dir"; then
-                chown "$target_user:$(id -gn "$target_user")" "$dir"
-                echo -e "${OK} Directorio creado correctamente: $dir"
-            else
-                echo -e "${ERROR} No se pudo crear: $dir"
-            fi
+            echo -e "${ERROR} No se pudo crear: $dir"
+            return 1
         fi
 
     done
-
 }
 
+# ============================================================
+# 7. INSTALACIÓN DE PAQUETES
+# ============================================================
 
-# Instalar paquetes necesarios
-function install_packages() {
+install_packages() {
 
     local packages=(
         base-devel
@@ -165,17 +207,17 @@ function install_packages() {
         curl
     )
 
+    echo -e "\n${MAGENTA}${BLACK}[*]${RESET} Comprobando dependencias:\n"
+
     local missing_packages=()
     local package
-
-    echo -e "\n${BLACK}${MAGENTA}[*]${RESET} Comprobando dependencias:\n"
 
     for package in "${packages[@]}"; do
 
         if pacman -Qq "$package" &>/dev/null; then
-            echo "${OK} ${BLACK}${package}${RESET} Ya está instalado."
+            echo -e "${OK} ${BLACK}${package}${RESET} Ya instalado."
         else
-            echo "${NOTE} ${BLACK}${package}${RESET} No detectado."
+            echo -e "${NOTE} ${BLACK}${package}${RESET} No detectado."
             missing_packages+=("$package")
         fi
 
@@ -188,140 +230,245 @@ function install_packages() {
 
     echo -e "\n${NOTE} Instalando dependencias pendientes..."
 
-    if sudo pacman -S --needed --noconfirm "${missing_packages[@]}"; then
-        echo -e "\n${OK} Dependencias instaladas correctamente."
+    if pacman -S --needed --noconfirm "${missing_packages[@]}"; then
+        echo -e "${OK} Dependencias instaladas correctamente."
     else
-        echo "${ERROR} Error durante la instalación de dependencias."
+        echo -e "${ERROR} Error instalando dependencias."
         return 1
     fi
 }
 
+# ============================================================
+# 8. SISTEMA SHA256
+# ============================================================
 
-# Comprobar e instalar Oh My Zsh
-function check_ohmyzsh() {
+get_hash() {
 
-    local ohmyzsh_dir="$target_home/.oh-my-zsh"
+    local path="$1"
 
-    if [[ -f "$ohmyzsh_dir/oh-my-zsh.sh" ]]; then
-        echo "${OK} Oh My Zsh ya está instalado."
+    if [[ -L "$path" ]]; then
+
+        printf 'L:%s' "$(readlink -- "$path")" | sha256sum |
+            awk '{print $1}'
+
+    elif [[ -f "$path" ]]; then
+
+        sha256sum "$path" | awk '{print $1}'
+
+    elif [[ -d "$path" ]]; then
+
+        (
+            cd -- "$path" || exit 1
+
+            while IFS= read -r -d '' file; do
+
+                if [[ -L "$file" ]]; then
+
+                    printf 'L:%s:%s\n' \
+                        "$file" "$(readlink -- "$file")"
+
+                elif [[ -f "$file" ]]; then
+
+                    printf 'F:%s:' "$file"
+                    sha256sum "$file" | awk '{print $1}'
+
+                fi
+
+            done < <(
+                find . \( -type f -o -type l \) -print0 |
+                    sort -z
+            )
+
+        ) | sha256sum | awk '{print $1}'
+
+    else
+        return 1
+    fi
+}
+
+# ============================================================
+# 9. INSTALADOR GENÉRICO DE ARCHIVOS Y DIRECTORIOS
+# ============================================================
+
+sync_path() {
+
+    local source="$1"
+    local destination="$2"
+    local owner="${3:-root}"
+    local group="${4:-root}"
+
+    local source_hash
+    local destination_hash
+    local backup
+    local temp
+
+    echo -e "\n${INFO} Comprobando: $destination"
+
+    # Comprobar origen
+
+    if [[ ! -e "$source" && ! -L "$source" ]]; then
+        echo -e "${ERROR} No existe el origen: $source"
+        return 1
+    fi
+
+    # Calcular hash del origen
+
+    source_hash="$(get_hash "$source")" || {
+        echo -e "${ERROR} No se pudo calcular el hash del origen."
+        return 1
+    }
+
+    # Crear directorio padre
+
+    if ! mkdir -p -- "$(dirname "$destination")"; then
+        echo -e "${ERROR} No se pudo crear el directorio de destino."
+        return 1
+    fi
+
+    # Comprobar si el destino existe
+
+    if [[ -e "$destination" || -L "$destination" ]]; then
+
+        destination_hash="$(get_hash "$destination")" || {
+            echo -e "${ERROR} No se pudo calcular el hash del destino."
+            return 1
+        }
+
+        # Comparar hashes
+
+        if [[ "$source_hash" == "$destination_hash" ]]; then
+
+            echo -e "${OK} Contenido idéntico. No se necesitan cambios."
+            return 0
+        fi
+
+        echo -e "${WARN} Se han detectado diferencias."
+
+        # Crear backup con fecha y hora
+
+        backup="${destination}.backup.$(date +%Y%m%d-%H%M%S).$$"
+
+        if ! cp -a -- "$destination" "$backup"; then
+            echo -e "${ERROR} No se pudo crear el backup."
+            return 1
+        fi
+
+        echo -e "${OK} Backup creado: $backup"
+
+    fi
+
+    # Preparar instalación temporal
+
+    temp="${destination}.install.$$"
+
+    rm -rf -- "$temp"
+
+    if ! cp -a -- "$source" "$temp"; then
+        echo -e "${ERROR} No se pudo preparar la instalación."
+        rm -rf -- "$temp"
+        return 1
+    fi
+
+    # Asignar propietario
+
+    if ! chown -R -- "$owner:$group" "$temp"; then
+        echo -e "${ERROR} No se pudieron establecer los permisos."
+        rm -rf -- "$temp"
+        return 1
+    fi
+
+    # Reemplazar destino
+
+    if [[ -e "$destination" || -L "$destination" ]]; then
+        if ! rm -rf -- "$destination"; then
+            echo -e "${ERROR} No se pudo retirar el destino anterior."
+            rm -rf -- "$temp"
+            return 1
+        fi
+    fi
+
+    if ! mv -- "$temp" "$destination"; then
+        echo -e "${ERROR} No se pudo instalar la configuración."
+
+        # Intentar restaurar backup
+
+        if [[ -e "$backup" || -L "$backup" ]]; then
+            cp -a -- "$backup" "$destination"
+            echo -e "${WARN} Se ha intentado restaurar el backup."
+        fi
+
+        rm -rf -- "$temp"
+        return 1
+    fi
+
+    # Verificación final
+
+    destination_hash="$(get_hash "$destination")" || return 1
+
+    if [[ "$source_hash" == "$destination_hash" ]]; then
+        echo -e "${OK} Instalación verificada correctamente."
         return 0
     fi
 
-    echo -e "\n${INFO} Oh My Zsh no detectado."
-    echo "${CAT} Iniciando instalación de Oh My Zsh..."
+    echo -e "${ERROR} El hash final no coincide con el origen."
+    return 1
+}
 
-    if ! curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh |
-        sudo -u "$target_user" env \
+# ============================================================
+# 10. OH MY ZSH
+# ============================================================
+
+check_ohmyzsh() {
+
+    local ohmyzsh_dir="$target_home/.oh-my-zsh"
+    local installer
+
+    echo -e "\n${MAGENTA}${BLACK}[*]${RESET} Comprobando Oh My Zsh:\n"
+
+    if [[ -f "$ohmyzsh_dir/oh-my-zsh.sh" ]]; then
+        echo -e "${OK} Oh My Zsh ya está instalado."
+        return 0
+    fi
+
+    echo -e "${INFO} Oh My Zsh no detectado."
+    echo -e "${CAT} Iniciando instalación..."
+
+    installer="$(
+        curl -fsSL \
+        https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh
+    )" || {
+        echo -e "${ERROR} No se pudo descargar el instalador."
+        return 1
+    }
+
+    if ! printf '%s\n' "$installer" |
+        runuser -u "$target_user" -- env \
             HOME="$target_home" \
             RUNZSH=no \
             CHSH=no \
             KEEP_ZSHRC=yes \
             sh; then
 
-        echo "${ERROR} No se pudo instalar Oh My Zsh."
+        echo -e "${ERROR} Falló la instalación de Oh My Zsh."
         return 1
     fi
 
     if [[ -f "$ohmyzsh_dir/oh-my-zsh.sh" ]]; then
-        echo "${OK} Oh My Zsh instalado correctamente."
+        echo -e "${OK} Oh My Zsh instalado correctamente."
     else
-        echo "${ERROR} No se ha encontrado la instalación de Oh My Zsh."
+        echo -e "${ERROR} No se encontró la instalación."
         return 1
     fi
 }
 
+# ============================================================
+# 11. CONFIGURACIONES DE ~/.CONFIG
+# ============================================================
 
-# Comprobar e instalar Powerlevel10k
-function check_powerlevel10k() {
-
-    local theme_dir="$target_home/.oh-my-zsh/custom/themes/powerlevel10k"
-    local zshrc="$target_home/.zshrc"
-
-    if [[ ! -d "$target_home/.oh-my-zsh" ]]; then
-        echo "${ERROR} Oh My Zsh no está instalado."
-        return 1
-    fi
-
-    if [[ -d "$theme_dir" ]]; then
-        echo "${OK} Powerlevel10k ya está instalado."
-    else
-        echo -e "\n${INFO} Powerlevel10k no detectado."
-        echo "${CAT} Instalando Powerlevel10k..."
-
-        if ! sudo -u "$target_user" git clone --depth=1 \
-            https://github.com/romkatv/powerlevel10k.git \
-            "$theme_dir"; then
-
-            echo "${ERROR} No se pudo instalar Powerlevel10k."
-            return 1
-        fi
-
-        echo "${OK} Powerlevel10k instalado correctamente."
-    fi
-
-    # Configurar Powerlevel10k como tema de Zsh
-    if [[ ! -f "$zshrc" ]]; then
-        echo "${ERROR} No se encuentra el archivo .zshrc."
-        return 1
-    fi
-
-    # Crear backup antes de modificar la configuración
-    if ! sudo -u "$target_user" cp -n "$zshrc" "$zshrc.bak"; then
-        echo "${ERROR} No se pudo crear el backup de .zshrc."
-        return 1
-    fi
-
-    if grep -qE '^[[:space:]]*ZSH_THEME=' "$zshrc"; then
-        sudo -u "$target_user" sed -i \
-            's|^[[:space:]]*ZSH_THEME=.*|ZSH_THEME="powerlevel10k/powerlevel10k"|' \
-            "$zshrc"
-    else
-        echo 'ZSH_THEME="powerlevel10k/powerlevel10k"' |
-            sudo -u "$target_user" tee -a "$zshrc" >/dev/null
-    fi
-
-    echo "${OK} Powerlevel10k configurado correctamente."
-}
-
-
-# Comprobación general de dependencias
-function functioncheck_apps() {
-
-    # Comprobar variables necesarias
-    if [[ -z "$target_home" || -z "$target_user" ]]; then
-        echo "${ERROR} No se ha definido target_home o target_user."
-        return 1
-    fi
-
-    if ! id "$target_user" &>/dev/null; then
-        echo "${ERROR} El usuario $target_user no existe."
-        return 1
-    fi
-
-    # Aviso sobre PulseAudio
-    if pacman -Qq pulseaudio &>/dev/null; then
-        echo "${NOTE} PulseAudio está instalado."
-        echo "${INFO} Comprueba su compatibilidad con la configuración de audio."
-    fi
-
-    # Instalar dependencias
-    install_packages || return 1
-
-    # Instalar Oh My Zsh
-    check_ohmyzsh || return 1
-
-    # Instalar Powerlevel10k
-    check_powerlevel10k || return 1
-
-    echo -e "\n${OK} Todas las comprobaciones han finalizado correctamente."
-
-}
-
-
-function install_configs() {
+install_configs() {
 
     local CONFIG_SOURCE="$SCRIPT_DIR/conf/config"
-    local CONFIG_DEST="$TARGET_HOME/.config"
+    local CONFIG_DEST="$target_home/.config"
 
     local configs=(
         alacritty
@@ -332,379 +479,248 @@ function install_configs() {
         vim
     )
 
-    echo -e "\n${MAGENTA}${BLACK}[*]${RESET} Instalando configuraciones:\n"
-
-    mkdir -p "$CONFIG_DEST"
-
-    for config in "${configs[@]}"; do
-
-        local SOURCE_DIR="$CONFIG_SOURCE/$config"
-        local DEST_DIR="$CONFIG_DEST/$config"
-
-        if [[ -d "$DEST_DIR" ]]; then
-            echo -e "${WARN} Ya existe la configuración de ${BLACK}${config}${RESET}."
-            echo -e "${NOTE} Omitiendo...\n"
-            continue
-        fi
-
-        echo -e "${ACTION} Instalando ${config}..."
-
-        if cp -a "$SOURCE_DIR" "$CONFIG_DEST/"; then
-            chown -R "$target_user:$(id -gn "$target_user")" "$DEST_DIR"
-            echo -e "${OK} Configuración de ${config} instalada."
-        else
-            echo -e "${ERROR} Error al instalar ${config}."
-        fi
-
-    done
-
-}
-
-function install_fonts() {
-    local CONFIG_SOURCE="$SCRIPT_DIR/conf/fonts"
-    local CONFIG_DEST="/usr/share/fonts"
-    local installed=0
+    local config
     local errors=0
 
-    local configs=(
-        HackNerdFont
-    )
+    echo -e "\n${MAGENTA}${BLACK}[*]${RESET} Instalando configuraciones:\n"
 
-    echo -e "${MAGENTA}${BLACK}[*]${RESET} Instalando fuentes:\n"
-
-    if [[ $EUID -ne 0 ]]; then
-        echo -e "${ERROR} Esta función necesita permisos de root."
-        return 1
-    fi
+    mkdir -p "$CONFIG_DEST" || return 1
 
     for config in "${configs[@]}"; do
-        local SOURCE_DIR="$CONFIG_SOURCE/$config"
-        local DEST_DIR="$CONFIG_DEST/$config"
 
-        echo -e "${CAT} Instalando ${config}..."
+        local source_dir="$CONFIG_SOURCE/$config"
+        local dest_dir="$CONFIG_DEST/$config"
 
-        if [[ ! -d "$SOURCE_DIR" ]]; then
-            echo -e "${ERROR} No se encuentra: $SOURCE_DIR"
-            ((errors++))
-            continue
-        fi
+        echo -e "\n${CAT} Configuración: $config"
 
-        if [[ -e "$DEST_DIR" || -L "$DEST_DIR" ]]; then
-            echo -e "${WARN} Ya existe ${config}."
-            echo -e "${NOTE} Omitiendo...\n"
-            continue
-        fi
+        if ! sync_path "$source_dir" "$dest_dir" \
+            "$target_user" "$TARGET_GROUP"; then
 
-        if cp -a -- "$SOURCE_DIR" "$DEST_DIR"; then
-            chown -R root:root "$DEST_DIR"
-            echo -e "${OK} Fuente ${config} instalada."
-            ((installed++))
-        else
-            echo -e "${ERROR} Error al instalar ${config}."
             ((errors++))
         fi
+
     done
 
-    if (( installed > 0 )); then
-        if fc-cache -f; then
-            echo -e "${OK} Caché de fuentes actualizada."
-        else
-            echo -e "${ERROR} No se pudo actualizar la caché."
-            ((errors++))
-        fi
+    if (( errors > 0 )); then
+        echo -e "${ERROR} Se produjeron errores en las configuraciones."
+        return 1
     fi
 
-    return $(( errors > 0 ))
+    echo -e "\n${OK} Configuraciones instaladas correctamente."
 }
 
-function install_lightdm() {
-    local CONFIG_SOURCE="$SCRIPT_DIR/conf/etc"
-    local CONFIG_DEST="/etc"
-    local SOURCE_DIR="$CONFIG_SOURCE/lightdm"
-    local DEST_DIR="$CONFIG_DEST/lightdm"
+# ============================================================
+# 12. FUENTES
+# ============================================================
 
-    echo -e "${MAGENTA}${BLACK}[*]${RESET} Instalando configuración de LightDM:\n"
+install_fonts() {
 
-    if [[ $EUID -ne 0 ]]; then
-        echo -e "${ERROR} Esta función necesita permisos de root."
-        return 1
-    fi
+    local source="$SCRIPT_DIR/conf/fonts/HackNerdFont"
+    local destination="/usr/share/fonts/HackNerdFont"
 
-    if [[ ! -d "$SOURCE_DIR" ]]; then
-        echo -e "${ERROR} No se encuentra: $SOURCE_DIR"
-        return 1
-    fi
+    echo -e "\n${MAGENTA}${BLACK}[*]${RESET} Instalando fuentes:\n"
 
-    if [[ -e "$DEST_DIR" || -L "$DEST_DIR" ]]; then
-        echo -e "${WARN} La configuración de LightDM ya existe."
-        echo -e "${NOTE} Omitiendo...\n"
-        return 0
-    fi
+    sync_path "$source" "$destination" root root || return 1
 
-    echo -e "${ACTION} Instalando LightDM..."
-
-    if cp -a -- "$SOURCE_DIR" "$DEST_DIR"; then
-        chown -R root:root "$DEST_DIR"
-        echo -e "${OK} Configuración de LightDM instalada."
-        return 0
+    if fc-cache -f; then
+        echo -e "${OK} Caché de fuentes actualizada."
     else
-        echo -e "${ERROR} Error al instalar LightDM."
+        echo -e "${ERROR} No se pudo actualizar la caché."
         return 1
     fi
 }
-function install_powerlevel10k() {
-    local USER_HOME
-    local P10K_SOURCE="$SCRIPT_DIR/conf/powerlevel10k"
-    local P10K_DEST
-    local P10K_CONFIG
 
-    echo -e "${MAGENTA}${BLACK}[*]${RESET} Comprobando Powerlevel10k...\n"
+# ============================================================
+# 13. LIGHTDM
+# ============================================================
 
-    USER_HOME="$(getent passwd "$target_user" | cut -d: -f6)"
+install_lightdm() {
 
-    if [[ -z "$USER_HOME" || ! -d "$USER_HOME" ]]; then
-        echo -e "${ERROR} No se pudo obtener el HOME de $target_user."
+    local source="$SCRIPT_DIR/conf/etc/lightdm"
+    local destination="/etc/lightdm"
+
+    echo -e "\n${MAGENTA}${BLACK}[*]${RESET} Instalando LightDM:\n"
+
+    sync_path "$source" "$destination" root root
+}
+
+# ============================================================
+# 14. POWERLEVEL10K
+# ============================================================
+
+check_powerlevel10k() {
+
+    local theme_dir="$target_home/.oh-my-zsh/custom/themes/powerlevel10k"
+    local local_source="$SCRIPT_DIR/conf/powerlevel10k"
+
+    echo -e "\n${MAGENTA}${BLACK}[*]${RESET} Comprobando Powerlevel10k:\n"
+
+    if [[ ! -f "$target_home/.oh-my-zsh/oh-my-zsh.sh" ]]; then
+        echo -e "${ERROR} Oh My Zsh no está instalado."
         return 1
     fi
 
-    local P10K_PATHS=(
-        "$USER_HOME/powerlevel10k/powerlevel10k.zsh-theme"
-        "$USER_HOME/.oh-my-zsh/custom/themes/powerlevel10k/powerlevel10k.zsh-theme"
-    )
+    mkdir -p "$(dirname "$theme_dir")" || return 1
 
-    P10K_CONFIG="$USER_HOME/.p10k.zsh"
+    # Preferir la copia incluida en el proyecto
 
-    # Comprobar las instalaciones existentes
-    for theme in "${P10K_PATHS[@]}"; do
-        if [[ -f "$theme" ]]; then
-            echo -e "${OK} Powerlevel10k ya está instalado."
-            echo -e "${NOTE} Se conserva la instalación existente.\n"
-            return 0
+    if [[ -d "$local_source" ]]; then
+
+        sync_path "$local_source" "$theme_dir" \
+            "$target_user" "$TARGET_GROUP" || return 1
+
+    # Si no existe, descargar desde GitHub
+
+    elif [[ ! -d "$theme_dir" ]]; then
+
+        echo -e "${NOTE} Powerlevel10k no detectado."
+        echo -e "${CAT} Clonando repositorio..."
+
+        if ! runuser -u "$target_user" -- git clone \
+            --depth=1 \
+            https://github.com/romkatv/powerlevel10k.git \
+            "$theme_dir"; then
+
+            echo -e "${ERROR} No se pudo instalar Powerlevel10k."
+            return 1
         fi
-    done
 
-    # Comprobar origen
-    if [[ ! -f "$P10K_SOURCE/powerlevel10k.zsh-theme" ]]; then
-        echo -e "${ERROR} No se encuentra el repositorio de Powerlevel10k."
-        return 1
-    fi
-
-    # Instalar en Oh My Zsh si no existe
-    P10K_DEST="$USER_HOME/.oh-my-zsh/custom/themes/powerlevel10k"
-
-    if [[ -e "$P10K_DEST" || -L "$P10K_DEST" ]]; then
-        echo -e "${WARN} El destino ya existe, aunque no se ha encontrado el tema."
-        echo -e "${NOTE} No se sobrescribirá.\n"
-        return 0
-    fi
-
-    echo -e "${ACTION} Instalando Powerlevel10k..."
-
-    if cp -a -- "$P10K_SOURCE" "$P10K_DEST"; then
-        chown -R "$target_user:$(id -gn "$target_user")" "$P10K_DEST"
-        echo -e "${OK} Powerlevel10k instalado."
-
-        if [[ -f "$P10K_CONFIG" ]]; then
-            echo -e "${OK} Configuración personalizada conservada."
-        else
-            echo -e "${WARN} No existe .p10k.zsh."
-            echo -e "${NOTE} No se generará ninguna configuración automáticamente."
-        fi
     else
-        echo -e "${ERROR} Error al instalar Powerlevel10k."
+        echo -e "${OK} Powerlevel10k ya está instalado."
+    fi
+
+    if [[ -f "$theme_dir/powerlevel10k.zsh-theme" ]]; then
+        echo -e "${OK} Tema Powerlevel10k disponible."
+    else
+        echo -e "${ERROR} No se encuentra el archivo del tema."
         return 1
     fi
 }
 
-function install_root_configs() {
+# ============================================================
+# 15. CONFIGURACIONES DE ROOT
+# ============================================================
+
+install_root_configs() {
+
     local CONFIG_SOURCE="$SCRIPT_DIR/conf/root"
     local errors=0
 
-    echo -e "\n${MAGENTA}${BLACK}[*]${RESET} Comprobando configuraciones de root...\n"
+    echo -e "\n${MAGENTA}${BLACK}[*]${RESET} Configuraciones de root:\n"
 
-    if [[ $EUID -ne 0 ]]; then
-        echo -e "${ERROR} Esta función necesita permisos de root."
-        return 1
-    fi
+    local source_main="$CONFIG_SOURCE/vimrc"
+    local dest_main="/root/.vimrc"
 
-    if [[ ! -d "$CONFIG_SOURCE" ]]; then
-        echo -e "${ERROR} No existe $CONFIG_SOURCE"
-        return 1
-    fi
+    local source_vim="$CONFIG_SOURCE/vim/vimrc"
+    local dest_vim="/root/.vim/vimrc"
 
-    # =========================
-    # Vim principal de root
-    # =========================
-
-    local SOURCE_MAIN="$CONFIG_SOURCE/vimrc"
-    local DEST_MAIN="/root/.vimrc"
-
-    if [[ -f "$SOURCE_MAIN" ]]; then
-
-        if [[ -e "$DEST_MAIN" || -L "$DEST_MAIN" ]]; then
-            echo -e "${WARN} /root/.vimrc ya existe."
-            echo -e "${NOTE} Omitiendo...\n"
-        else
-            if cp -- "$SOURCE_MAIN" "$DEST_MAIN"; then
-                chown root:root "$DEST_MAIN"
-                echo -e "${OK} /root/.vimrc instalado."
-            else
-                echo -e "${ERROR} Error instalando /root/.vimrc."
-                errors=$((errors + 1))
-            fi
-        fi
+    if [[ -f "$source_main" ]]; then
+        sync_path "$source_main" "$dest_main" root root || ((errors++))
     else
-        echo -e "${WARN} No existe $SOURCE_MAIN"
+        echo -e "${WARN} No existe $source_main"
     fi
 
-    # =========================
-    # Vim alternativo de root
-    # =========================
-
-    local SOURCE_VIM="$CONFIG_SOURCE/vim/vimrc"
-    local DEST_VIM="/root/.vim/vimrc"
-
-    if [[ -f "$SOURCE_VIM" ]]; then
-
-        if [[ -e "$DEST_VIM" || -L "$DEST_VIM" ]]; then
-            echo -e "${WARN} /root/.vim/vimrc ya existe."
-            echo -e "${NOTE} Omitiendo...\n"
-        else
-            if mkdir -p /root/.vim &&
-               cp -- "$SOURCE_VIM" "$DEST_VIM"; then
-
-                chown root:root "$DEST_VIM"
-                echo -e "${OK} /root/.vim/vimrc instalado."
-            else
-                echo -e "${ERROR} Error instalando /root/.vim/vimrc."
-                errors=$((errors + 1))
-            fi
-        fi
+    if [[ -f "$source_vim" ]]; then
+        sync_path "$source_vim" "$dest_vim" root root || ((errors++))
     else
-        echo -e "${WARN} No existe $SOURCE_VIM"
+        echo -e "${WARN} No existe $source_vim"
     fi
 
-    if (( errors > 0 )); then
-        echo -e "\n${ERROR} Se produjeron errores al instalar Vim de root."
-        return 1
-    fi
+    (( errors == 0 )) || return 1
 
-    echo -e "${OK} Comprobación de configuraciones de root finalizada."
-    return 0
+    echo -e "${OK} Configuraciones de root finalizadas."
 }
 
-function install_gtk_theme() {
-    local CONFIG_SOURCE="$SCRIPT_DIR/conf/usr/themes"
-    local CONFIG_DEST="/usr/share/themes"
-    local THEME="Kali-Arch-Blue"
+# ============================================================
+# 16. TEMA GTK
+# ============================================================
 
-    local SOURCE_DIR="$CONFIG_SOURCE/$THEME"
-    local DEST_DIR="$CONFIG_DEST/$THEME"
+install_gtk_theme() {
 
-    echo -e "\n${MAGENTA}${BLACK}[*]${RESET} Comprobando tema GTK...\n"
+    local source="$SCRIPT_DIR/conf/usr/themes/Kali-Arch-Blue"
+    local destination="/usr/share/themes/Kali-Arch-Blue"
 
-    if [[ $EUID -ne 0 ]]; then
-        echo -e "${ERROR} Esta función necesita permisos de root."
-        return 1
-    fi
+    echo -e "\n${MAGENTA}${BLACK}[*]${RESET} Instalando tema GTK:\n"
 
-    if [[ ! -d "$SOURCE_DIR" ]]; then
-        echo -e "${ERROR} No se encuentra el tema: $SOURCE_DIR"
-        return 1
-    fi
-
-    if [[ -e "$DEST_DIR" || -L "$DEST_DIR" ]]; then
-        echo -e "${WARN} El tema ${THEME} ya existe."
-        echo -e "${NOTE} Omitiendo para conservar la configuración actual.\n"
-        return 0
-    fi
-
-    echo -e "${ACTION} Instalando ${THEME}..."
-
-    if cp -a -- "$SOURCE_DIR" "$DEST_DIR"; then
-        chown -R root:root "$DEST_DIR"
-        echo -e "${OK} Tema ${THEME} instalado correctamente."
-        return 0
-    else
-        echo -e "${ERROR} Error al instalar ${THEME}."
-        return 1
-    fi
+    sync_path "$source" "$destination" root root
 }
 
-function install_wallpaper() {
-    local USER_HOME
-    USER_HOME="$(getent passwd "$target_user" | cut -d: -f6)"
+# ============================================================
+# 17. WALLPAPER
+# ============================================================
 
-    local SOURCE="$SCRIPT_DIR/conf/wallpaper/cyber_city.png"
-    local DEST_DIR="$USER_HOME/Images"
-    local DEST="$DEST_DIR/cyber_city.png"
+install_wallpaper() {
 
-    echo -e "${MAGENTA}${BLACK}[*]${RESET} Comprobando wallpaper...\n"
+    local source="$SCRIPT_DIR/conf/wallpaper/cyber_city.png"
+    local destination="$target_home/Images/cyber_city.png"
 
-    if [[ ! -f "$SOURCE" ]]; then
-        echo -e "${ERROR} No se encuentra el wallpaper: $SOURCE"
-        return 1
-    fi
+    echo -e "\n${MAGENTA}${BLACK}[*]${RESET} Instalando wallpaper:\n"
 
-    if [[ -e "$DEST" || -L "$DEST" ]]; then
-        echo -e "${WARN} El wallpaper ya existe: $DEST"
-        echo -e "${NOTE} Omitiendo para conservar el archivo actual.\n"
-        return 0
-    fi
-
-    mkdir -p "$DEST_DIR"
-
-    if cp -a -- "$SOURCE" "$DEST"; then
-        chown "$target_user:$(id -gn "$target_user")" "$DEST"
-        echo -e "${OK} Wallpaper instalado correctamente."
-        return 0
-    else
-        echo -e "${ERROR} No se pudo instalar el wallpaper."
-        return 1
-    fi
+    sync_path "$source" "$destination" \
+        "$target_user" "$TARGET_GROUP"
 }
 
-function install_zshrc() {
-    local SOURCE="$SCRIPT_DIR/conf/.zshrc"
-    local USER_HOME
-    USER_HOME="$(getent passwd "$target_user" | cut -d: -f6)"
-    local DEST="$USER_HOME/.zshrc"
+# ============================================================
+# 18. ZSHRC
+# ============================================================
 
-    echo -e "\n${MAGENTA}${BLACK}[*]${RESET} Comprobando .zshrc...\n"
+install_zshrc() {
 
-    if [[ ! -f "$SOURCE" ]]; then
-        echo -e "${ERROR} No se encuentra: $SOURCE"
-        return 1
-    fi
+    local source="$SCRIPT_DIR/conf/.zshrc"
+    local destination="$target_home/.zshrc"
 
-    if [[ -e "$DEST" || -L "$DEST" ]]; then
-        echo -e "${WARN} .zshrc ya existe."
-        echo -e "${NOTE} Omitiendo para conservar la configuración actual.\n"
-        return 0
-    fi
+    echo -e "\n${MAGENTA}${BLACK}[*]${RESET} Instalando .zshrc:\n"
 
-    if cp -a -- "$SOURCE" "$DEST"; then
-        chown "$target_user:$(id -gn "$target_user")" "$DEST"
-        echo -e "${OK} .zshrc instalado correctamente."
-        return 0
-    else
-        echo -e "${ERROR} No se pudo instalar .zshrc."
-        return 1
-    fi
+    sync_path "$source" "$destination" \
+        "$target_user" "$TARGET_GROUP"
 }
 
-show_banner
-package
-check_folders
-install_packages
-check_ohmyzsh
-check_powerlevel10k
-functioncheck_apps
-install_configs
-install_fonts
-install_lightdm
-install_powerlevel10k
-install_root_configs
-install_gtk_theme
-install_wallpaper
-install_zshrc
+# ============================================================
+# 19. EJECUCIÓN PRINCIPAL
+# ============================================================
+
+main() {
+
+    show_banner
+
+    package || return 1
+
+    check_folders || return 1
+
+    install_packages || return 1
+
+    check_ohmyzsh || return 1
+
+    install_configs || return 1
+
+    install_fonts || return 1
+
+    install_lightdm || return 1
+
+    install_zshrc || return 1
+
+    check_powerlevel10k || return 1
+
+    install_root_configs || return 1
+
+    install_gtk_theme || return 1
+
+    install_wallpaper || return 1
+
+    echo ""
+    echo -e "${GREEN}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${RESET}"
+    echo -e "${OK} AutoI3-KaliStyle instalado correctamente."
+    echo -e "${GREEN}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${RESET}"
+    echo ""
+
+    echo -e "${INFO} Usuario configurado: $target_user"
+    echo -e "${INFO} Directorio personal: $target_home"
+    echo ""
+    echo -e "${NOTE} Reinicia la sesión para aplicar los cambios."
+}
+
+# ============================================================
+# 20. INICIO
+# ============================================================
+
+main "$@"
