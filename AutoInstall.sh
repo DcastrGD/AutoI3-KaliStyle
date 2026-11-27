@@ -199,11 +199,14 @@ install_packages() {
         base-devel
         alacritty
         gtk3
+        polybar
         rofi
         lightdm
         ttf-hack-nerd
         zsh
         git
+        bat
+        lsd
         curl
     )
 
